@@ -86,6 +86,7 @@ class EnvWatcher {
     dispose() {
         this.configWatcher.dispose();
         this.envWatcher.dispose();
+        this.notificationManager.dispose();
     }
 }
 function activate(context) {

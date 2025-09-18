@@ -107,6 +107,7 @@ class EnvWatcher {
   public dispose() {
     this.configWatcher.dispose();
     this.envWatcher.dispose();
+    this.notificationManager.dispose();
   }
 }
 

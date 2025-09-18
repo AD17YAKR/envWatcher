@@ -26,15 +26,20 @@ class NotificationManager {
         }, 30000);
     }
     showEnvChangeReminder(onRestart) {
-        const notification = vscode.window.showWarningMessage("Environment file changed. Consider restarting your development server.", "Restart Now", "Dismiss");
-        notification.then(choice => {
-            if (choice === "Restart Now") {
-                onRestart();
-            }
-        });
-        setTimeout(() => {
-            // Auto-dismiss after 30 seconds
-        }, 30000);
+        if (this.notificationTimer) {
+            clearTimeout(this.notificationTimer);
+        }
+        this.notificationTimer = setTimeout(() => {
+            const notification = vscode.window.showWarningMessage("Environment file changed. Consider restarting your development server.", "Restart Now", "Dismiss");
+            notification.then(choice => {
+                if (choice === "Restart Now") {
+                    onRestart();
+                }
+            });
+            setTimeout(() => {
+                // Auto-dismiss after 30 seconds
+            }, 30000);
+        }, 10000);
     }
     showRestartSuccess() {
         vscode.window.showInformationMessage("Env Watcher: Development server restarted");
@@ -46,11 +51,21 @@ class NotificationManager {
         vscode.window.showInformationMessage("Env Watcher disabled");
     }
     showLightweightReminder() {
-        const notification = vscode.window.showInformationMessage("💡 Environment file changed. Consider restarting your server.");
-        // Auto-dismiss after 20 seconds
-        setTimeout(() => {
-            // Notification auto-dismisses
-        }, 20000);
+        if (this.notificationTimer) {
+            clearTimeout(this.notificationTimer);
+        }
+        this.notificationTimer = setTimeout(() => {
+            const notification = vscode.window.showInformationMessage("💡 Environment file changed. Consider restarting your server.");
+            // Auto-dismiss after 20 seconds
+            setTimeout(() => {
+                // Notification auto-dismisses
+            }, 20000);
+        }, 10000);
+    }
+    dispose() {
+        if (this.notificationTimer) {
+            clearTimeout(this.notificationTimer);
+        }
     }
 }
 exports.NotificationManager = NotificationManager;

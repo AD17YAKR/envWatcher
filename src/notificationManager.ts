@@ -1,6 +1,7 @@
 import * as vscode from "vscode";
 
 export class NotificationManager {
+  private notificationTimer: NodeJS.Timeout | undefined;
   
   async shouldRestart(config: vscode.WorkspaceConfiguration): Promise<boolean> {
     const autoRestart = config.get("autoRestart", true);
@@ -37,21 +38,27 @@ export class NotificationManager {
   }
 
   showEnvChangeReminder(onRestart: () => void) {
-    const notification = vscode.window.showWarningMessage(
-      "Environment file changed. Consider restarting your development server.",
-      "Restart Now",
-      "Dismiss"
-    );
+    if (this.notificationTimer) {
+      clearTimeout(this.notificationTimer);
+    }
 
-    notification.then(choice => {
-      if (choice === "Restart Now") {
-        onRestart();
-      }
-    });
+    this.notificationTimer = setTimeout(() => {
+      const notification = vscode.window.showWarningMessage(
+        "Environment file changed. Consider restarting your development server.",
+        "Restart Now",
+        "Dismiss"
+      );
 
-    setTimeout(() => {
-      // Auto-dismiss after 30 seconds
-    }, 30000);
+      notification.then(choice => {
+        if (choice === "Restart Now") {
+          onRestart();
+        }
+      });
+
+      setTimeout(() => {
+        // Auto-dismiss after 30 seconds
+      }, 30000);
+    }, 10000);
   }
 
   showRestartSuccess() {
@@ -67,13 +74,25 @@ export class NotificationManager {
   }
 
   showLightweightReminder() {
-    const notification = vscode.window.showInformationMessage(
-      "💡 Environment file changed. Consider restarting your server."
-    );
+    if (this.notificationTimer) {
+      clearTimeout(this.notificationTimer);
+    }
 
-    // Auto-dismiss after 20 seconds
-    setTimeout(() => {
-      // Notification auto-dismisses
-    }, 20000);
+    this.notificationTimer = setTimeout(() => {
+      const notification = vscode.window.showInformationMessage(
+        "💡 Environment file changed. Consider restarting your server."
+      );
+
+      // Auto-dismiss after 20 seconds
+      setTimeout(() => {
+        // Notification auto-dismisses
+      }, 20000);
+    }, 10000);
+  }
+
+  dispose() {
+    if (this.notificationTimer) {
+      clearTimeout(this.notificationTimer);
+    }
   }
 }

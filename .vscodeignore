@@ -1,0 +1,11 @@
+**/*.gif
+**/*.mp4
+node_modules
+src/**
+.vscode/**
+.gitignore
+tsconfig.json
+*.vsix
+RELEASE_CHECKLIST.md
+CONTRIBUTING.md
+CODE_OF_CONDUCT.md
